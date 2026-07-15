@@ -223,7 +223,7 @@ const Menu = () => {
           <div className="flex items-center gap-6">
             <div className="relative w-16 h-16 flex items-center justify-center shrink-0">
               <img
-                src="/logo/rotalogo.png"
+                src="/logo/rotaLogo.png"
                 alt="Logo"
                 className="absolute w-32 h-32 max-w-none object-contain drop-shadow-2xl"
               />
@@ -372,7 +372,7 @@ const Menu = () => {
         {/* Footer Premium */}
         <footer className="w-full border-t border-white/5 pt-6 mt-12 pb-6 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500 gap-4">
           <div className="flex items-center gap-3">
-            <img src="/logo/rotalogo.png" alt="Rota do Frango Logo" className="w-6 h-6 object-contain opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-300" />
+            <img src="/logo/rotaLogo.png" alt="Rota do Frango Logo" className="w-6 h-6 object-contain opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-300" />
             <span>Rota do Frango © 2026 | Versão v1.0.0</span>
           </div>
 

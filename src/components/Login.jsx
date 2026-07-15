@@ -73,7 +73,7 @@ const Login = () => {
           <div className="flex flex-col items-center mb-10">
             <div className="relative w-24 h-24 mb-4 flex items-center justify-center">
               <img
-                src="/logo/rotalogo.png"
+                src="/logo/rotaLogo.png"
                 alt="Logo Rota do Frango"
                 className="absolute w-40 h-40 max-w-none object-contain drop-shadow-2xl hover:scale-105 transition-transform duration-500"
               />

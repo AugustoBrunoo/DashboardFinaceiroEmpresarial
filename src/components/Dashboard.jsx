@@ -310,7 +310,7 @@ const Dashboard = () => {
           {/* LOGO */}
           <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
             <img 
-              src="/logo/rotalogo.png" 
+              src="/logo/rotaLogo.png" 
               alt="Logo" 
               className="absolute w-24 h-24 max-w-none object-contain" 
             />
