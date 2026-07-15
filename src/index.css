@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0a0f24; /* Azul escuro profundo */
+  --color-income: #39ff14; /* Verde neon para entradas */
+  --color-expense: #ff3333; /* Vermelho para saídas */
+}
