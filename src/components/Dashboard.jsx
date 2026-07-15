@@ -12,7 +12,9 @@ import {
   ChevronRight,
   Download,
   FileText,
-  FileSpreadsheet
+  FileSpreadsheet,
+  TrendingUp,
+  TrendingDown
 } from 'lucide-react';
 import { format } from 'date-fns';
 import ptBR from 'date-fns/locale/pt-BR';
@@ -292,69 +294,70 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B132B] text-white p-6 font-sans animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="min-h-screen bg-[#0B132B] text-white p-4 sm:p-6 md:p-8 font-sans">
+      <div className="max-w-[1600px] mx-auto">
       
-      {/* HEADER & CONTROLS */}
-      <div className="mb-4">
+      {/* HEADER TOP ROW */}
+      <div className="flex items-center justify-between mb-6 md:mb-8">
+        {/* LOGO (Canto Superior Esquerdo) */}
+        <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
+          <img 
+            src="/logo/rotaLogo.png" 
+            alt="Logo" 
+            className="absolute w-20 h-20 sm:w-24 sm:h-24 max-w-none object-contain drop-shadow-xl" 
+          />
+        </div>
+
+        {/* VISÃO GERAL (Canto Superior Direito) */}
         <button 
           onClick={() => navigate('/')}
-          className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors group"
+          className="flex items-center gap-2 px-4 py-2 bg-[#1C2541] border border-gray-700/50 hover:bg-white/10 text-gray-300 hover:text-white rounded-xl transition-all shadow-md group"
         >
           <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-          <span className="font-medium text-sm">Voltar ao Menu Principal</span>
+          <span className="font-bold text-sm hidden sm:inline">Visão Geral</span>
+          <span className="font-bold text-sm sm:hidden">Voltar</span>
         </button>
       </div>
 
-      <header className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4">
-        <div className="flex items-center gap-8">
-          {/* LOGO */}
-          <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
-            <img 
-              src="/logo/rotaLogo.png" 
-              alt="Logo" 
-              className="absolute w-24 h-24 max-w-none object-contain" 
-            />
-          </div>
-
-          {/* TITLE & SUBTITLE */}
-          <div className="hidden md:block">
-            <h1 className="text-2xl font-bold tracking-tight text-gray-100">
-              CONTROLE FINANCEIRO
-            </h1>
-            <p className="text-gray-400 text-sm mt-1">
-              Acompanhe todas as entradas e saídas dinamicamente
-            </p>
-          </div>
+      <header className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 gap-8">
+        {/* TITLE & SUBTITLE */}
+        <div className="w-full text-center md:text-left">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-100">
+            CONTROLE FINANCEIRO
+          </h1>
+          <p className="text-gray-400 text-sm mt-1">
+            Acompanhe todas as entradas e saídas dinamicamente
+          </p>
         </div>
 
-        {/* CONTROLS */}
-        <div className="flex flex-col items-end gap-3">
+        {/* CONTROLS (Maior espaçamento em telas menores: gap-4 e mt-4) */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full md:w-auto mt-2 md:mt-0">
           {/* Month Selector */}
-          <div className="flex items-center gap-3 bg-[#1C2541] px-2 py-2 rounded-xl border border-gray-700/50 shadow-md">
-            <button onClick={() => changeMonth(-1)} className="p-1 hover:bg-white/5 rounded transition-colors">
+          <div className="flex items-center justify-between sm:justify-center gap-4 bg-[#1C2541] px-2 py-2 rounded-xl border border-gray-700/50 shadow-md w-full sm:w-auto">
+            <button onClick={() => changeMonth(-1)} className="p-3 sm:p-2 hover:bg-white/5 rounded-lg transition-colors">
               <ChevronLeft className="w-5 h-5 text-gray-400" />
             </button>
-            <div className="flex items-center gap-2 px-3">
+            <div className="flex items-center justify-center gap-2 px-4">
               <Calendar className="w-4 h-4 text-blue-400" />
               <span className="text-sm font-bold text-gray-200 min-w-[80px] text-center">
                 {mesLabel} {year}
               </span>
             </div>
-            <button onClick={() => changeMonth(1)} className="p-1 hover:bg-white/5 rounded transition-colors">
+            <button onClick={() => changeMonth(1)} className="p-3 sm:p-2 hover:bg-white/5 rounded-lg transition-colors">
               <ChevronRight className="w-5 h-5 text-gray-400" />
             </button>
           </div>
           
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
             {/* Week Tabs */}
-            <div className="flex gap-1 bg-[#151c33] p-1 rounded-lg border border-gray-700/30">
+            <div className="flex gap-2 bg-[#151c33] p-1.5 rounded-xl border border-gray-700/30 overflow-x-auto custom-scrollbar w-full sm:w-auto shadow-inner">
               {Array.from({ length: maxSemanas }).map((_, idx) => (
                 <button
                   key={idx}
                   onClick={() => setSemanaSelecionada(idx + 1)}
-                  className={`px-4 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  className={`flex-1 sm:flex-none px-4 py-3 sm:py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
                     semanaSelecionada === idx + 1 
-                      ? 'bg-blue-500/20 text-blue-400' 
+                      ? 'bg-blue-500/20 text-blue-400 shadow-sm' 
                       : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'
                   }`}
                 >
@@ -364,10 +367,10 @@ const Dashboard = () => {
             </div>
 
             {/* Export Dropdown */}
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <button 
                 onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
-                className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 shadow-lg shadow-blue-900/20"
+                className="w-full sm:w-auto flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-5 py-3 sm:py-2.5 rounded-xl font-bold text-sm transition-all duration-200 shadow-lg shadow-blue-900/20"
               >
                 <Download className="w-4 h-4" />
                 Exportar
@@ -495,53 +498,63 @@ const Dashboard = () => {
       </section>
 
       {/* GRID PRINCIPAL */}
-      <section className="flex flex-col lg:flex-row gap-6">
-        <div className="lg:w-[60%] bg-[#1C2541] rounded-2xl border border-gray-700/40 shadow-lg p-6 min-h-[400px] flex flex-col">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex flex-col">
-              <h2 className="text-lg font-semibold text-gray-100 flex items-center gap-2">
-                <span className="w-2 h-6 bg-income rounded-full block"></span>
-                Controle de Entradas
-              </h2>
-              <span className="text-xs text-gray-400 mt-1">Período: {getWeekDateRange(semanaAtualEntradas)}</span>
+      <section className="flex flex-col lg:flex-row gap-6 lg:gap-8 h-full">
+          {/* Coluna Esquerda: Entradas */}
+          <div className="flex-1 flex flex-col h-[500px] lg:h-auto overflow-hidden bg-[#1C2541] rounded-2xl border border-gray-700/40 p-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+              <div className="flex items-center gap-3">
+                <div className="bg-income/10 p-2 rounded-lg border border-income/20">
+                  <TrendingUp className="w-5 h-5 text-income" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-100">Entradas</h2>
+                  <p className="text-xs text-gray-400">Período: {getWeekDateRange(semanaAtualEntradas)}</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setIsEntradaModalOpen(true)}
+                className="w-full sm:w-auto bg-income/10 hover:bg-income/20 text-income border border-income/20 px-4 py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+              >
+                + Nova Entrada
+              </button>
             </div>
-            <button onClick={() => setIsEntradaModalOpen(true)} className="text-xs font-medium bg-income/10 text-income px-3 py-1.5 rounded-lg hover:bg-income/20 transition-colors cursor-pointer">
-              + Nova Entrada
-            </button>
-          </div>
-          <div className="flex-1 mt-4">
+            
             <EntradasTable 
               entradas={entradasDaSemana} 
-              weekTotal={totalEntradasSemana} 
+              weekTotal={totalEntradasSemana}
               semanaSelecionada={semanaSelecionada}
               periodo={getWeekDateRange(semanaAtualEntradas)}
               onRowClick={(data) => setSelectedEntradaDate(data)}
             />
           </div>
-        </div>
 
-        <div className="lg:w-[40%] bg-[#1C2541] rounded-2xl border border-gray-700/40 shadow-lg p-6 min-h-[400px] flex flex-col">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex flex-col">
-              <h2 className="text-lg font-semibold text-gray-100 flex items-center gap-2">
-                <span className="w-2 h-6 bg-expense rounded-full block"></span>
-                Controle de Saídas
-              </h2>
-              <span className="text-xs text-gray-400 mt-1">Período: {getWeekDateRange(semanaAtualSaidas)}</span>
+          {/* Coluna Direita: Saídas */}
+          <div className="flex-1 flex flex-col h-[500px] lg:h-auto overflow-hidden bg-[#1C2541] rounded-2xl border border-gray-700/40 p-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+              <div className="flex items-center gap-3">
+                <div className="bg-expense/10 p-2 rounded-lg border border-expense/20">
+                  <TrendingDown className="w-5 h-5 text-expense" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-100">Saídas</h2>
+                  <p className="text-xs text-gray-400">Período: {getWeekDateRange(semanaAtualSaidas)}</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setIsSaidaModalOpen(true)}
+                className="w-full sm:w-auto bg-expense/10 hover:bg-expense/20 text-expense border border-expense/20 px-4 py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+              >
+                - Nova Saída
+              </button>
             </div>
-            <button onClick={() => setIsSaidaModalOpen(true)} className="text-xs font-medium bg-expense/10 text-expense px-3 py-1.5 rounded-lg hover:bg-expense/20 transition-colors cursor-pointer">
-              + Nova Saída
-            </button>
-          </div>
-          <div className="flex-1 mt-4 h-full">
+            
             <SaidasTable 
-              saidas={saidasDaSemana} 
+              saidas={saidasDaSemana}
               totalEntradasSemana={totalEntradasSemana}
               totalSaidasSemana={totalSaidasSemana}
               onRowClick={(item) => setSelectedSaidaItem(item)}
             />
           </div>
-        </div>
       </section>
 
       {/* SEÇÃO DE GRÁFICOS */}
@@ -585,6 +598,7 @@ const Dashboard = () => {
         onUpdate={handleUpdateSaida}
         onDelete={handleDeleteSaida}
       />
+      </div>
     </div>
   );
 };

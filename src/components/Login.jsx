@@ -67,15 +67,15 @@ const Login = () => {
       <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-600/10 rounded-full blur-[100px] pointer-events-none"></div>
       <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none"></div>
 
-      <div className="w-full max-w-md">
-        <div className="bg-[#1C2541]/80 backdrop-blur-xl rounded-3xl border border-white/5 shadow-2xl p-8 sm:p-10 relative z-10 animate-in fade-in zoom-in-95 duration-500">
+      <div className="w-full max-w-md mx-4">
+        <div className="bg-[#1C2541]/80 backdrop-blur-xl rounded-3xl border border-white/5 shadow-2xl p-6 sm:p-10 relative z-10 animate-in fade-in zoom-in-95 duration-500">
 
           <div className="flex flex-col items-center mb-10">
-            <div className="relative w-24 h-24 mb-4 flex items-center justify-center">
+            <div className="relative w-20 h-20 sm:w-24 sm:h-24 mb-4 flex items-center justify-center">
               <img
                 src="/logo/rotaLogo.png"
                 alt="Logo Rota do Frango"
-                className="absolute w-40 h-40 max-w-none object-contain drop-shadow-2xl hover:scale-105 transition-transform duration-500"
+                className="absolute w-32 h-32 sm:w-40 sm:h-40 max-w-none object-contain drop-shadow-2xl hover:scale-105 transition-transform duration-500"
               />
             </div>
             <h1 className="text-2xl font-bold text-gray-100 tracking-tight mt-5">Rota do Frango</h1>

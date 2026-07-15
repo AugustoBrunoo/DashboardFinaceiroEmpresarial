@@ -51,19 +51,19 @@ const Ajustes = () => {
       <div className="absolute top-[-10%] right-[-10%] w-96 h-96 bg-blue-600/10 rounded-full blur-[100px] pointer-events-none"></div>
       <div className="absolute bottom-[-10%] left-[-10%] w-96 h-96 bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none"></div>
 
-      <div className="w-full max-w-lg relative z-10 animate-in fade-in zoom-in-95 duration-500">
+      <div className="w-full max-w-lg mx-4 relative z-10 animate-in fade-in zoom-in-95 duration-500">
         
         {/* Botão Voltar */}
         <button 
           onClick={() => navigate('/')}
-          className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-8 group"
+          className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-6 sm:mb-8 group"
         >
           <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
           <span className="font-medium text-sm">Voltar ao Menu</span>
         </button>
 
         {/* Card Principal */}
-        <div className="bg-[#1C2541]/80 backdrop-blur-xl border border-gray-700/50 rounded-3xl shadow-2xl p-8 sm:p-10 relative overflow-hidden">
+        <div className="bg-[#1C2541]/80 backdrop-blur-xl border border-gray-700/50 rounded-3xl shadow-2xl p-6 sm:p-10 relative overflow-hidden">
           
           {/* Header do Card */}
           <div className="flex flex-col items-center mb-10 relative z-10">

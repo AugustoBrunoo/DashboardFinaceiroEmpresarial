@@ -149,7 +149,7 @@ const EntradasTable = ({ entradas = [], weekTotal = 0, semanaSelecionada = 1, pe
         <div className="xl:w-48 bg-[#0B132B]/50 rounded-xl p-5 border border-gray-700/50 flex flex-col items-center justify-center shrink-0 shadow-lg relative group transition-all duration-300">
           
           {!isEditingGoal && (
-            <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="absolute top-3 right-3 opacity-100 xl:opacity-0 group-hover:opacity-100 transition-opacity">
               <button 
                 onClick={() => {
                   setGoalInput(weekGoal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
