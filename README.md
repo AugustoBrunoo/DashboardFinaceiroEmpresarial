@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="/logo/rota-bg.png" alt="Rota do Frango Logo" width="150" height="150" />
+  <img src="./public/logo/rota-bg.png" alt="Rota do Frango Logo" width="150" height="150" />
   <h1>Controle Financeiro | Rota do Frango 🍗</h1>
   <p><strong>Gestão de alto padrão, inteligência de dados e segurança de ponta.</strong></p>
   
