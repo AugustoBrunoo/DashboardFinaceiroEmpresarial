@@ -17,7 +17,7 @@ const SaidasTable = ({ saidas = [], totalEntradasSemana = 0, totalSaidasSemana =
 
   return (
     <div className="flex flex-col h-full">
-      <div className="bg-[#151c33] border border-gray-700/50 rounded-xl shadow-inner flex-1 flex flex-col overflow-hidden mb-6 min-h-[400px]">
+      <div className="bg-[#151c33] border border-gray-700/50 rounded-xl shadow-inner flex-1 flex flex-col overflow-hidden mb-6 min-h-[260px] sm:min-h-[320px]">
         <div className="overflow-y-auto flex-1 custom-scrollbar">
           <table className="w-full text-left border-collapse min-w-[600px]">
             <thead className="sticky top-0 bg-[#151c33] z-10 shadow-sm">
@@ -73,21 +73,21 @@ const SaidasTable = ({ saidas = [], totalEntradasSemana = 0, totalSaidasSemana =
         </div>
       </div>
 
-      <div className="bg-[#151c33] border border-gray-700/50 rounded-xl p-6 shadow-lg mt-auto">
+      <div className="bg-[#151c33] border border-gray-700/50 rounded-xl p-5 sm:p-6 shadow-lg mt-auto">
         <div className="grid grid-cols-2 gap-4 mb-6">
           <div>
-            <p className="text-gray-500 text-xs font-bold uppercase tracking-wider mb-1">Total Saídas</p>
-            <p className="text-xl font-bold text-expense">{formatCurrency(totalSaidasSemana)}</p>
+            <p className="text-gray-400 text-xs font-bold uppercase tracking-wider mb-1">Total Saídas</p>
+            <p className="text-xl sm:text-2xl font-extrabold text-expense">{formatCurrency(totalSaidasSemana)}</p>
           </div>
           <div className="text-right">
-            <p className="text-gray-500 text-xs font-bold uppercase tracking-wider mb-1">Total Juros</p>
-            <p className="text-xl font-bold text-orange-400">{formatCurrency(totalJuros)}</p>
+            <p className="text-gray-400 text-xs font-bold uppercase tracking-wider mb-1">Total Juros</p>
+            <p className="text-xl sm:text-2xl font-extrabold text-orange-400">{formatCurrency(totalJuros)}</p>
           </div>
         </div>
 
-        <div className="border-t border-gray-700/50 pt-6 text-center bg-gray-900/30 -mx-6 -mb-6 p-6 rounded-b-xl">
-          <p className="text-gray-400 text-sm font-bold uppercase tracking-widest mb-2">Saldo Geral (Semana)</p>
-          <p className={`text-4xl md:text-5xl font-black ${saldoGeral >= 0 ? 'text-income' : 'text-expense'}`}>
+        <div className="border-t border-gray-700/50 pt-5 sm:pt-6 text-center bg-gray-900/40 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 p-5 sm:p-6 rounded-b-xl">
+          <p className="text-gray-400 text-xs sm:text-sm font-bold uppercase tracking-widest mb-1.5 sm:mb-2">Saldo Geral (Semana)</p>
+          <p className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight ${saldoGeral >= 0 ? 'text-income' : 'text-expense'}`}>
             {saldoGeral >= 0 ? '+' : ''}{formatCurrency(saldoGeral)}
           </p>
         </div>

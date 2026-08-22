@@ -14,7 +14,8 @@ import {
   FileText,
   FileSpreadsheet,
   TrendingUp,
-  TrendingDown
+  TrendingDown,
+  Plus
 } from 'lucide-react';
 import { format } from 'date-fns';
 import ptBR from 'date-fns/locale/pt-BR';
@@ -41,7 +42,7 @@ const Dashboard = () => {
   const [isEntradaModalOpen, setIsEntradaModalOpen] = useState(false);
   const [isSaidaModalOpen, setIsSaidaModalOpen] = useState(false);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
-  
+
   const [selectedEntradaDate, setSelectedEntradaDate] = useState(null);
   const [selectedSaidaItem, setSelectedSaidaItem] = useState(null);
 
@@ -80,15 +81,15 @@ const Dashboard = () => {
   const semanasEntradas = useMemo(() => getCustomWeeks(year, mesSelecionado, 'entradas'), [mesSelecionado]);
   const semanasSaidas = useMemo(() => getCustomWeeks(year, mesSelecionado, 'saidas'), [mesSelecionado]);
 
-  const semanaAtualEntradas = semanasEntradas.find(s => s.semana === semanaSelecionada) || semanasEntradas[0];
-  const semanaAtualSaidas = semanasSaidas.find(s => s.semana === semanaSelecionada) || semanasSaidas[0];
+  const semanaAtualEntradas = semanasEntradas.find(s => s.semana === semanaSelecionada) || null;
+  const semanaAtualSaidas = semanasSaidas.find(s => s.semana === semanaSelecionada) || null;
 
   const maxSemanas = Math.max(semanasEntradas.length, semanasSaidas.length);
 
   // Filtros de Dados (Semana)
   const entradasDaSemana = useMemo(() => {
     if (!semanaAtualEntradas) return [];
-    return dadosFinanceiros.entradas.filter(e => 
+    return dadosFinanceiros.entradas.filter(e =>
       isWithinIntervalStr(e.data, semanaAtualEntradas.start, semanaAtualEntradas.end)
     ).map(e => ({
       ...e,
@@ -98,7 +99,7 @@ const Dashboard = () => {
 
   const saidasDaSemana = useMemo(() => {
     if (!semanaAtualSaidas) return [];
-    return dadosFinanceiros.saidas.filter(s => 
+    return dadosFinanceiros.saidas.filter(s =>
       isWithinIntervalStr(s.data, semanaAtualSaidas.start, semanaAtualSaidas.end)
     ).map(s => ({
       ...s,
@@ -110,7 +111,7 @@ const Dashboard = () => {
   const totalEntradasSemana = entradasDaSemana.reduce((acc, curr) => acc + curr.total, 0);
   const totalSaidasSemana = saidasDaSemana.reduce((acc, curr) => acc + curr.valorTotal, 0);
   const saldoSemana = totalEntradasSemana - totalSaidasSemana;
-  
+
   const diasComMovimento = new Set(entradasDaSemana.filter(e => e.total > 0).map(e => e.data)).size;
   const mediaDiaria = diasComMovimento > 0 ? totalEntradasSemana / diasComMovimento : 0;
 
@@ -296,211 +297,198 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-[#0B132B] text-white p-4 sm:p-6 md:p-8 font-sans">
       <div className="max-w-[1600px] mx-auto">
-      
-      {/* HEADER TOP ROW */}
-      <div className="flex items-center justify-between mb-6 md:mb-8">
-        {/* LOGO (Canto Superior Esquerdo) */}
-        <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
-          <img 
-            src="/logo/rotaLogo.png" 
-            alt="Logo" 
-            className="absolute w-20 h-20 sm:w-24 sm:h-24 max-w-none object-contain drop-shadow-xl" 
-          />
+
+        {/* HEADER TOP ROW */}
+        <div className="flex items-center justify-between mb-6 md:mb-8">
+          {/* LOGO (Canto Superior Esquerdo) */}
+          <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
+            <img
+              src="/logo/rotaLogo.png"
+              alt="Logo"
+              className="absolute w-20 h-20 sm:w-24 sm:h-24 max-w-none object-contain drop-shadow-xl"
+            />
+          </div>
+
+          {/* VISÃO GERAL (Canto Superior Direito) */}
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2 px-4 py-2 bg-[#1C2541] border border-gray-700/50 hover:bg-white/10 text-gray-300 hover:text-white rounded-xl transition-all shadow-md group"
+          >
+            <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+            <span className="font-bold text-sm hidden sm:inline">Visão Geral</span>
+            <span className="font-bold text-sm sm:hidden">Voltar</span>
+          </button>
         </div>
 
-        {/* VISÃO GERAL (Canto Superior Direito) */}
-        <button 
-          onClick={() => navigate('/')}
-          className="flex items-center gap-2 px-4 py-2 bg-[#1C2541] border border-gray-700/50 hover:bg-white/10 text-gray-300 hover:text-white rounded-xl transition-all shadow-md group"
-        >
-          <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-          <span className="font-bold text-sm hidden sm:inline">Visão Geral</span>
-          <span className="font-bold text-sm sm:hidden">Voltar</span>
-        </button>
-      </div>
-
-      <header className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 gap-8">
-        {/* TITLE & SUBTITLE */}
-        <div className="w-full text-center md:text-left">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-100">
-            CONTROLE FINANCEIRO
-          </h1>
-          <p className="text-gray-400 text-sm mt-1">
-            Acompanhe todas as entradas e saídas dinamicamente
-          </p>
-        </div>
-
-        {/* CONTROLS (Maior espaçamento em telas menores: gap-4 e mt-4) */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full md:w-auto mt-2 md:mt-0">
-          {/* Month Selector */}
-          <div className="flex items-center justify-between sm:justify-center gap-4 bg-[#1C2541] px-2 py-2 rounded-xl border border-gray-700/50 shadow-md w-full sm:w-auto">
-            <button onClick={() => changeMonth(-1)} className="p-3 sm:p-2 hover:bg-white/5 rounded-lg transition-colors">
-              <ChevronLeft className="w-5 h-5 text-gray-400" />
-            </button>
-            <div className="flex items-center justify-center gap-2 px-4">
-              <Calendar className="w-4 h-4 text-blue-400" />
-              <span className="text-sm font-bold text-gray-200 min-w-[80px] text-center">
-                {mesLabel} {year}
-              </span>
-            </div>
-            <button onClick={() => changeMonth(1)} className="p-3 sm:p-2 hover:bg-white/5 rounded-lg transition-colors">
-              <ChevronRight className="w-5 h-5 text-gray-400" />
-            </button>
-          </div>
-          
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
-            {/* Week Tabs */}
-            <div className="flex gap-2 bg-[#151c33] p-1.5 rounded-xl border border-gray-700/30 overflow-x-auto custom-scrollbar w-full sm:w-auto shadow-inner">
-              {Array.from({ length: maxSemanas }).map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setSemanaSelecionada(idx + 1)}
-                  className={`flex-1 sm:flex-none px-4 py-3 sm:py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
-                    semanaSelecionada === idx + 1 
-                      ? 'bg-blue-500/20 text-blue-400 shadow-sm' 
-                      : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'
-                  }`}
-                >
-                  Sem {idx + 1}
-                </button>
-              ))}
-            </div>
-
-            {/* Export Dropdown */}
-            <div className="relative w-full sm:w-auto">
-              <button 
-                onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-5 py-3 sm:py-2.5 rounded-xl font-bold text-sm transition-all duration-200 shadow-lg shadow-blue-900/20"
-              >
-                <Download className="w-4 h-4" />
-                Exportar
-              </button>
-
-              {isExportMenuOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-[#1C2541] border border-gray-700/50 rounded-xl shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <button 
-                    onClick={() => {
-                      exportCSV(entradasDaSemana, saidasDaSemana, exportFileName);
-                      setIsExportMenuOpen(false);
-                    }}
-                    className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white flex items-center gap-2 border-b border-gray-700/30 transition-colors"
-                  >
-                    <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-                    Exportar Excel (CSV)
-                  </button>
-                  <button 
-                    onClick={() => {
-                      exportPDF(entradasDaSemana, saidasDaSemana, exportFileName, semanaSelecionada, getWeekDateRange(semanaAtualEntradas));
-                      setIsExportMenuOpen(false);
-                    }}
-                    className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white flex items-center gap-2 transition-colors"
-                  >
-                    <FileText className="w-4 h-4 text-red-400" />
-                    Gerar PDF Semanal
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* MOBILE TITLE */}
-      <div className="md:hidden mb-6">
-        <h1 className="text-xl font-bold tracking-tight text-gray-100">
-          CONTROLE FINANCEIRO
-        </h1>
-      </div>
-
-      {/* TOTAIS MENSAIS (Summary Panel) */}
-      <section className="bg-gradient-to-r from-[#1C2541] to-[#151c33] rounded-2xl p-6 border border-blue-900/30 shadow-xl mb-8 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div>
-          <h2 className="text-gray-400 font-bold uppercase tracking-widest text-xs mb-1">Resumo Mensal ({mesLabel})</h2>
-          <p className="text-sm text-gray-500">Acumulado do mês corrente</p>
-        </div>
-        <div className="flex gap-8 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
-          <div className="min-w-[120px]">
-            <p className="text-xs text-gray-400 font-medium mb-1">Entradas (Mês)</p>
-            <p className="text-xl font-bold text-income">{formatCurrency(totalEntradasMes)}</p>
-          </div>
-          <div className="min-w-[120px]">
-            <p className="text-xs text-gray-400 font-medium mb-1">Saídas (Mês)</p>
-            <p className="text-xl font-bold text-expense">{formatCurrency(totalSaidasMes)}</p>
-          </div>
-          <div className="min-w-[120px] pl-6 border-l border-gray-700/50">
-            <p className="text-xs text-gray-400 font-bold mb-1">Saldo do Mês</p>
-            <p className={`text-xl font-bold ${saldoMes >= 0 ? 'text-income' : 'text-expense'}`}>
-              {formatCurrency(saldoMes)}
+        <header className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 gap-8">
+          {/* TITLE & SUBTITLE */}
+          <div className="w-full text-center md:text-left">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-100">
+              CONTROLE FINANCEIRO
+            </h1>
+            <p className="text-gray-400 text-sm mt-1">
+              Acompanhe todas as entradas e saídas dinamicamente
             </p>
           </div>
-        </div>
-      </section>
 
-      {/* KPI CARDS (SEMANA) */}
-      <h2 className="text-lg font-bold text-gray-200 mb-4 flex items-center gap-2">
-        <Wallet className="w-5 h-5 text-blue-400" />
-        Visão da Semana {semanaSelecionada}
-      </h2>
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-[#1C2541] rounded-2xl p-6 border border-gray-700/40 shadow-lg relative overflow-hidden group hover:border-income/30 transition-colors duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-10">
-            <ArrowUpRight className="w-16 h-16 text-income" />
-          </div>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-gray-400 font-medium text-sm">Entradas Semana</h3>
-            <div className="bg-income/10 p-2 rounded-lg">
-              <ArrowUpRight className="w-5 h-5 text-income" />
+          {/* CONTROLS (Maior espaçamento em telas menores: gap-4 e mt-4) */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full md:w-auto mt-2 md:mt-0">
+            {/* Month Selector */}
+            <div className="flex items-center justify-between sm:justify-center gap-4 bg-[#1C2541] px-2 py-2 rounded-xl border border-gray-700/50 shadow-md w-full sm:w-auto">
+              <button onClick={() => changeMonth(-1)} className="p-3 sm:p-2 hover:bg-white/5 rounded-lg transition-colors">
+                <ChevronLeft className="w-5 h-5 text-gray-400" />
+              </button>
+              <div className="flex items-center justify-center gap-2 px-4">
+                <Calendar className="w-4 h-4 text-blue-400" />
+                <span className="text-sm font-bold text-gray-200 min-w-[80px] text-center">
+                  {mesLabel} {year}
+                </span>
+              </div>
+              <button onClick={() => changeMonth(1)} className="p-3 sm:p-2 hover:bg-white/5 rounded-lg transition-colors">
+                <ChevronRight className="w-5 h-5 text-gray-400" />
+              </button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
+              {/* Week Tabs */}
+              <div className="flex gap-2 bg-[#151c33] p-1.5 rounded-xl border border-gray-700/30 overflow-x-auto custom-scrollbar w-full sm:w-auto shadow-inner">
+                {Array.from({ length: maxSemanas }).map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setSemanaSelecionada(idx + 1)}
+                    className={`flex-1 sm:flex-none px-4 py-3 sm:py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${semanaSelecionada === idx + 1
+                        ? 'bg-blue-500/20 text-blue-400 shadow-sm'
+                        : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'
+                      }`}
+                  >
+                    Sem {idx + 1}
+                  </button>
+                ))}
+              </div>
+
+              {/* Export Dropdown */}
+              <div className="relative w-full sm:w-auto">
+                <button
+                  onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-5 py-3 sm:py-2.5 rounded-xl font-bold text-sm transition-all duration-200 shadow-lg shadow-blue-900/20"
+                >
+                  <Download className="w-4 h-4" />
+                  Exportar
+                </button>
+
+                {isExportMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 bg-[#1C2541] border border-gray-700/50 rounded-xl shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                    <button
+                      onClick={() => {
+                        exportCSV(entradasDaSemana, saidasDaSemana, exportFileName);
+                        setIsExportMenuOpen(false);
+                      }}
+                      className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white flex items-center gap-2 border-b border-gray-700/30 transition-colors"
+                    >
+                      <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+                      Exportar Excel (CSV)
+                    </button>
+                    <button
+                      onClick={() => {
+                        exportPDF(entradasDaSemana, saidasDaSemana, exportFileName, semanaSelecionada, getWeekDateRange(semanaAtualEntradas || semanaAtualSaidas));
+                        setIsExportMenuOpen(false);
+                      }}
+                      className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white flex items-center gap-2 transition-colors"
+                    >
+                      <FileText className="w-4 h-4 text-red-400" />
+                      Gerar PDF Semanal
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-          <p className="text-3xl font-bold text-income">{formatCurrency(totalEntradasSemana)}</p>
+        </header>
+
+        {/* MOBILE TITLE */}
+        <div className="md:hidden mb-6">
+          <h1 className="text-xl font-bold tracking-tight text-gray-100">
+            CONTROLE FINANCEIRO
+          </h1>
         </div>
 
-        <div className="bg-[#1C2541] rounded-2xl p-6 border border-gray-700/40 shadow-lg relative overflow-hidden group hover:border-expense/30 transition-colors duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-10">
-            <ArrowDownRight className="w-16 h-16 text-expense" />
+        {/* TOTAIS MENSAIS (Summary Panel) */}
+        <section className="bg-gradient-to-r from-[#1C2541] to-[#151c33] rounded-2xl p-6 border border-blue-900/30 shadow-xl mb-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <h2 className="text-gray-400 font-bold uppercase tracking-widest text-xs mb-1">Resumo Mensal ({mesLabel})</h2>
+            <p className="text-sm text-gray-500">Acumulado do mês corrente</p>
           </div>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-gray-400 font-medium text-sm">Saídas Semana</h3>
-            <div className="bg-expense/10 p-2 rounded-lg">
-              <ArrowDownRight className="w-5 h-5 text-expense" />
+          <div className="flex gap-8 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
+            <div className="min-w-[120px]">
+              <p className="text-xs text-gray-400 font-medium mb-1">Entradas (Mês)</p>
+              <p className="text-xl font-bold text-income">{formatCurrency(totalEntradasMes)}</p>
+            </div>
+            <div className="min-w-[120px]">
+              <p className="text-xs text-gray-400 font-medium mb-1">Saídas (Mês)</p>
+              <p className="text-xl font-bold text-expense">{formatCurrency(totalSaidasMes)}</p>
+            </div>
+            <div className="min-w-[120px] pl-6 border-l border-gray-700/50">
+              <p className="text-xs text-gray-400 font-bold mb-1">Saldo do Mês</p>
+              <p className={`text-xl font-bold ${saldoMes >= 0 ? 'text-income' : 'text-expense'}`}>
+                {formatCurrency(saldoMes)}
+              </p>
             </div>
           </div>
-          <p className="text-3xl font-bold text-expense">{formatCurrency(totalSaidasSemana)}</p>
-        </div>
+        </section>
 
-        <div className="bg-[#1C2541] rounded-2xl p-6 border border-gray-700/40 shadow-lg relative overflow-hidden group hover:border-expense/30 transition-colors duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-10">
-            <Scale className="w-16 h-16 text-expense" />
-          </div>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-gray-400 font-medium text-sm">Saldo da Semana</h3>
-            <div className="bg-expense/10 p-2 rounded-lg">
-              <Scale className="w-5 h-5 text-expense" />
+        {/* KPI CARDS (SEMANA) */}
+        <h2 className="text-lg font-bold text-gray-200 mb-4 flex items-center gap-2">
+          <Wallet className="w-5 h-5 text-blue-400" />
+          Visão da Semana {semanaSelecionada}
+        </h2>
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="bg-[#1C2541] rounded-2xl p-6 border border-gray-700/40 shadow-lg relative overflow-hidden group hover:border-income/30 transition-colors duration-300">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <ArrowUpRight className="w-16 h-16 text-income" />
             </div>
-          </div>
-          <p className={`text-3xl font-bold ${saldoSemana >= 0 ? 'text-income' : 'text-expense'}`}>
-            {formatCurrency(saldoSemana)}
-          </p>
-        </div>
-
-        <div className="bg-[#1C2541] rounded-2xl p-6 border border-gray-700/40 shadow-lg relative overflow-hidden group hover:border-blue-400/30 transition-colors duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-5">
-            <Coins className="w-24 h-24 text-blue-100" />
-          </div>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-gray-400 font-medium text-sm">Média Diária</h3>
-            <div className="bg-blue-500/10 p-2 rounded-lg">
-              <Coins className="w-5 h-5 text-blue-400" />
+            <div className="mb-4">
+              <h3 className="text-gray-400 font-medium text-sm">Entradas Semana</h3>
             </div>
+            <p className="text-3xl font-bold text-income">{formatCurrency(totalEntradasSemana)}</p>
           </div>
-          <p className="text-3xl font-bold text-blue-100">{formatCurrency(mediaDiaria)}</p>
-        </div>
-      </section>
 
-      {/* GRID PRINCIPAL */}
-      <section className="flex flex-col lg:flex-row gap-6 lg:gap-8 h-full">
+          <div className="bg-[#1C2541] rounded-2xl p-6 border border-gray-700/40 shadow-lg relative overflow-hidden group hover:border-expense/30 transition-colors duration-300">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <ArrowDownRight className="w-16 h-16 text-expense" />
+            </div>
+            <div className="mb-4">
+              <h3 className="text-gray-400 font-medium text-sm">Saídas Semana</h3>
+            </div>
+            <p className="text-3xl font-bold text-expense">{formatCurrency(totalSaidasSemana)}</p>
+          </div>
+
+          <div className="bg-[#1C2541] rounded-2xl p-6 border border-gray-700/40 shadow-lg relative overflow-hidden group hover:border-expense/30 transition-colors duration-300">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <Scale className="w-16 h-16 text-expense" />
+            </div>
+            <div className="mb-4">
+              <h3 className="text-gray-400 font-medium text-sm">Saldo da Semana</h3>
+            </div>
+            <p className={`text-3xl font-bold ${saldoSemana >= 0 ? 'text-income' : 'text-expense'}`}>
+              {formatCurrency(saldoSemana)}
+            </p>
+          </div>
+
+          <div className="bg-[#1C2541] rounded-2xl p-6 border border-gray-700/40 shadow-lg relative overflow-hidden group hover:border-blue-400/30 transition-colors duration-300">
+            <div className="absolute top-0 right-0 p-4 opacity-5">
+              <Coins className="w-24 h-24 text-blue-100" />
+            </div>
+            <div className="mb-4">
+              <h3 className="text-gray-400 font-medium text-sm">Média Diária</h3>
+            </div>
+            <p className="text-3xl font-bold text-blue-100">{formatCurrency(mediaDiaria)}</p>
+          </div>
+        </section>
+
+        {/* GRID PRINCIPAL */}
+        <section className="flex flex-col lg:flex-row gap-6 lg:gap-8 h-full">
           {/* Coluna Esquerda: Entradas */}
-          <div className="flex-1 flex flex-col h-[500px] lg:h-auto overflow-hidden bg-[#1C2541] rounded-2xl border border-gray-700/40 p-6">
+          <div className="flex-1 flex flex-col min-h-[500px] lg:min-h-0 bg-[#1C2541] rounded-2xl border border-gray-700/40 p-4 sm:p-6 shadow-lg">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
               <div className="flex items-center gap-3">
                 <div className="bg-income/10 p-2 rounded-lg border border-income/20">
@@ -511,16 +499,17 @@ const Dashboard = () => {
                   <p className="text-xs text-gray-400">Período: {getWeekDateRange(semanaAtualEntradas)}</p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setIsEntradaModalOpen(true)}
-                className="w-full sm:w-auto bg-income/10 hover:bg-income/20 text-income border border-income/20 px-4 py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-950/40 hover:shadow-blue-900/30 active:scale-95"
               >
-                + Nova Entrada
+                <Plus className="w-4 h-4" />
+                Nova Entrada
               </button>
             </div>
-            
-            <EntradasTable 
-              entradas={entradasDaSemana} 
+
+            <EntradasTable
+              entradas={entradasDaSemana}
               weekTotal={totalEntradasSemana}
               semanaSelecionada={semanaSelecionada}
               periodo={getWeekDateRange(semanaAtualEntradas)}
@@ -529,7 +518,7 @@ const Dashboard = () => {
           </div>
 
           {/* Coluna Direita: Saídas */}
-          <div className="flex-1 flex flex-col h-[500px] lg:h-auto overflow-hidden bg-[#1C2541] rounded-2xl border border-gray-700/40 p-6">
+          <div className="flex-1 flex flex-col min-h-[500px] lg:min-h-0 bg-[#1C2541] rounded-2xl border border-gray-700/40 p-4 sm:p-6 shadow-lg">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
               <div className="flex items-center gap-3">
                 <div className="bg-expense/10 p-2 rounded-lg border border-expense/20">
@@ -540,64 +529,65 @@ const Dashboard = () => {
                   <p className="text-xs text-gray-400">Período: {getWeekDateRange(semanaAtualSaidas)}</p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setIsSaidaModalOpen(true)}
-                className="w-full sm:w-auto bg-expense/10 hover:bg-expense/20 text-expense border border-expense/20 px-4 py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-950/40 hover:shadow-blue-900/30 active:scale-95"
               >
-                - Nova Saída
+                <Plus className="w-4 h-4" />
+                Nova Saída
               </button>
             </div>
-            
-            <SaidasTable 
+
+            <SaidasTable
               saidas={saidasDaSemana}
               totalEntradasSemana={totalEntradasSemana}
               totalSaidasSemana={totalSaidasSemana}
               onRowClick={(item) => setSelectedSaidaItem(item)}
             />
           </div>
-      </section>
+        </section>
 
-      {/* SEÇÃO DE GRÁFICOS */}
-      <ChartsSection 
-        dataEntradas={distribuicaoEntradas} 
-        dataSaidas={distribuicaoSaidas} 
-      />
+        {/* SEÇÃO DE GRÁFICOS */}
+        <ChartsSection
+          dataEntradas={distribuicaoEntradas}
+          dataSaidas={distribuicaoSaidas}
+        />
 
-      <div className="mt-8 bg-[#1C2541]/50 border border-blue-500/20 rounded-xl p-4 flex items-center gap-4 text-blue-400">
-        <div className="bg-blue-500/10 p-2 rounded-lg shrink-0">
-          <Info className="w-5 h-5" />
+        <div className="mt-8 bg-[#1C2541]/50 border border-blue-500/20 rounded-xl p-4 flex items-center gap-4 text-blue-400">
+          <div className="bg-blue-500/10 p-2 rounded-lg shrink-0">
+            <Info className="w-5 h-5" />
+          </div>
+          <p className="text-sm">
+            <strong className="text-blue-300">Dica:</strong> As semanas de Entrada (Terça a Domingo) e Saída (Segunda a Domingo) possuem lógicas próprias conforme as regras contábeis do negócio.
+          </p>
         </div>
-        <p className="text-sm">
-          <strong className="text-blue-300">Dica:</strong> As semanas de Entrada (Terça a Domingo) e Saída (Segunda a Domingo) possuem lógicas próprias conforme as regras contábeis do negócio.
-        </p>
-      </div>
 
-      <EntradaModal 
-        isOpen={isEntradaModalOpen} 
-        onClose={() => setIsEntradaModalOpen(false)} 
-        onSave={handleSaveEntrada} 
-      />
-      
-      <SaidaModal 
-        isOpen={isSaidaModalOpen} 
-        onClose={() => setIsSaidaModalOpen(false)} 
-        onSave={handleSaveSaida} 
-      />
+        <EntradaModal
+          isOpen={isEntradaModalOpen}
+          onClose={() => setIsEntradaModalOpen(false)}
+          onSave={handleSaveEntrada}
+        />
 
-      <DetalheEntradaModal
-        date={selectedEntradaDate}
-        entradas={dadosFinanceiros.entradas.filter(e => e.data === selectedEntradaDate)}
-        onClose={() => setSelectedEntradaDate(null)}
-        onUpdate={handleUpdateEntrada}
-        onDelete={handleDeleteEntrada}
-      />
-      
-      <DetalheSaidaModal
-        saida={selectedSaidaItem}
-        onClose={() => setSelectedSaidaItem(null)}
-        onUpdate={handleUpdateSaida}
-        onDelete={handleDeleteSaida}
-      />
+        <SaidaModal
+          isOpen={isSaidaModalOpen}
+          onClose={() => setIsSaidaModalOpen(false)}
+          onSave={handleSaveSaida}
+        />
+
+        <DetalheEntradaModal
+          date={selectedEntradaDate}
+          entradas={dadosFinanceiros.entradas.filter(e => e.data === selectedEntradaDate)}
+          onClose={() => setSelectedEntradaDate(null)}
+          onUpdate={handleUpdateEntrada}
+          onDelete={handleDeleteEntrada}
+        />
+
+        <DetalheSaidaModal
+          saida={selectedSaidaItem}
+          onClose={() => setSelectedSaidaItem(null)}
+          onUpdate={handleUpdateSaida}
+          onDelete={handleDeleteSaida}
+        />
       </div>
     </div>
   );
